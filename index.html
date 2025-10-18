@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Tic Tac Toe</title>
+    <style>
+        /* Base Styles and Neon Theme */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #2A0A4A; /* Dark purple background */
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            /* Mobile adjustment for better spacing */
+            width: 90%; 
+            max-width: 400px;
+        }
+
+        h1 {
+            color: #FF00FF; /* Bright Pink */
+            text-shadow: 0 0 10px #FF00FF, 0 0 20px #FF00FF, 0 0 30px #FF00FF;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        /* Start Screen Styling */
+        #start-screen {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.5); /* Glowing box */
+        }
+
+        #start-screen button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            cursor: pointer;
+            border: 3px solid #00FFFF; /* Cyan border */
+            border-radius: 10px;
+            background: transparent;
+            color: #fff;
+            text-shadow: 0 0 5px #00FFFF;
+            box-shadow: 0 0 15px #00FFFF;
+            transition: all 0.3s ease;
+        }
+
+        #start-screen button:hover {
+            background: #00FFFF;
+            color: #2A0A4A;
+            box-shadow: 0 0 25px #00FFFF, 0 0 40px #00FFFF;
+        }
+
+        /* Game Board Styling */
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            width: 100%;
+            height: 100vw; /* Square grid on mobile */
+            max-height: 400px;
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.4);
+        }
+        
+        /* Cell Styling */
+        .cell {
+            background: #3A0F5F; /* Slightly lighter purple for cells */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.2s ease;
+            user-select: none;
+            /* Border and shadow to mimic separation */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .cell:hover:not(.x):not(.o) {
+            background: #501580; /* Hover effect for empty cells */
+        }
+
+        /* Player X (Blue Neon) */
+        .x {
+            color: #00FFFF; /* Cyan */
+            text-shadow: 0 0 5px #00FFFF, 0 0 15px #00FFFF, 0 0 25px #00FFFF;
+        }
+
+        /* Player O (Red/Pink Neon) */
+        .o {
+            color: #FF00FF; /* Magenta/Pink */
+            text-shadow: 0 0 5px #FF00FF, 0 0 15px #FF00FF, 0 0 25px #FF00FF;
+        }
+        
+        /* Win/Draw Message */
+        #message {
+            margin-top: 20px;
+            font-size: 1.5em;
+            color: #00FF00; /* Green Neon */
+            text-shadow: 0 0 5px #00FF00, 0 0 10px #00FF00;
+        }
+
+        /* Restart Button */
+        #restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            background: transparent;
+            color: #fff;
+            text-shadow: 0 0 5px #fff;
+            box-shadow: 0 0 10px #fff;
+            display: none; /* Initially hidden */
+            transition: all 0.3s ease;
+        }
+
+        #restart-button:hover {
+            background: #fff;
+            color: #2A0A4A;
+            box-shadow: 0 0 20px #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen">
+            <h1>Neon Tic Tac Toe</h1>
+            <button id="start-game-button">Start Game</button>
+        </div>
+
+        <div id="game-area" style="display: none;">
+            <h1>Neon Tic Tac Toe</h1>
+            <div id="game-board">
+                </div>
+            <div id="message">Player X's turn</div>
+            <button id="restart-button">Restart Game</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const startGameButton = document.getElementById('start-game-button');
+        const gameArea = document.getElementById('game-area');
+        const gameBoard = document.getElementById('game-board');
+        const messageDisplay = document.getElementById('message');
+        const restartButton = document.getElementById('restart-button');
+
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let isGameActive = true;
+
+        // Winning combinations (indexes of the board array)
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        // Function to create and render the game board cells
+        function createBoard() {
+            gameBoard.innerHTML = ''; // Clear existing cells
+            board.forEach((cell, index) => {
+                const cellElement = document.createElement('div');
+                cellElement.classList.add('cell');
+                cellElement.setAttribute('data-index', index);
+                cellElement.addEventListener('click', handleCellClick);
+                gameBoard.appendChild(cellElement);
+            });
+        }
+
+        // Function to handle a cell click
+        function handleCellClick(event) {
+            const clickedCell = event.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            if (board[clickedCellIndex] !== '' || !isGameActive) {
+                return; // Cell is already filled or game is over
+            }
+
+            // Update the board array and the cell's appearance
+            board[clickedCellIndex] = currentPlayer;
+            clickedCell.innerHTML = currentPlayer === 'X' ? 'X' : 'O';
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+
+            checkResult();
+        }
+
+        // Function to check for a winner or a draw
+        function checkResult() {
+            let roundWon = false;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                let a = board[winCondition[0]];
+                let b = board[winCondition[1]];
+                let c = board[winCondition[2]];
+
+                if (a === '' || b === '' || c === '') {
+                    continue; // Skip if any cell is empty
+                }
+
+                if (a === b && b === c) {
+                    roundWon = true;
+                    // Optional: Highlight winning cells
+                    winCondition.forEach(index => {
+                        gameBoard.children[index].style.boxShadow = `0 0 50px ${currentPlayer === 'X' ? '#00FFFF' : '#FF00FF'}`;
+                    });
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                messageDisplay.innerHTML = `Player ${currentPlayer} Wins! 🎉`;
+                messageDisplay.style.color = currentPlayer === 'X' ? '#00FFFF' : '#FF00FF';
+                isGameActive = false;
+                restartButton.style.display = 'block';
+                return;
+            }
+
+            let roundDraw = !board.includes('');
+            if (roundDraw) {
+                messageDisplay.innerHTML = 'Game Tied! 🤝';
+                messageDisplay.style.color = '#fff';
+                isGameActive = false;
+                restartButton.style.display = 'block';
+                return;
+            }
+
+            // If no win or draw, switch player
+            switchPlayer();
+        }
+
+        // Function to switch between X and O
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            messageDisplay.innerHTML = `Player ${currentPlayer}'s turn`;
+            messageDisplay.style.color = currentPlayer === 'X' ? '#00FFFF' : '#FF00FF';
+        }
+
+        // Function to reset the game
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            isGameActive = true;
+            messageDisplay.innerHTML = `Player ${currentPlayer}'s turn`;
+            messageDisplay.style.color = currentPlayer === 'X' ? '#00FFFF' : '#FF00FF';
+            restartButton.style.display = 'none';
+
+            // Clear the board visually and remove win highlight
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.innerHTML = '';
+                cell.classList.remove('x', 'o');
+                cell.style.boxShadow = 'inset 0 0 5px rgba(0, 0, 0, 0.5)';
+            });
+        }
+
+        // Function to start the game by hiding start screen
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameArea.style.display = 'block';
+            createBoard();
+            resetGame(); // Ensure game is ready
+        }
+
+        // Event Listeners
+        startGameButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', resetGame);
+    </script>
+
+</body>
+</html>
